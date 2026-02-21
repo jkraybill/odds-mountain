@@ -305,30 +305,8 @@ body {
 
 /* Card states */
 .card.dragging {
-  opacity: 0.3;
-  border-style: dashed;
-}
-
-.card.drag-above::before {
-  content: '';
-  position: absolute;
-  top: -4px;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--gold);
-  border-radius: 2px;
-}
-
-.card.drag-below::after {
-  content: '';
-  position: absolute;
-  bottom: -4px;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--gold);
-  border-radius: 2px;
+  /* Remove from layout so other cards close the gap */
+  display: none;
 }
 
 .card.locked {
@@ -384,8 +362,12 @@ body {
   border: 1.5px solid var(--gold);
   background: var(--card-bg);
   border-radius: 8px;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.5), 0 0 15px var(--card-glow);
-  opacity: 0.92;
+  box-shadow:
+    0 8px 32px rgba(0,0,0,0.6),
+    0 0 20px var(--card-glow),
+    0 0 0 1px var(--gold);
+  opacity: 0.95;
+  transform: scale(1.03);
 }
 
 @keyframes correctFlash {
