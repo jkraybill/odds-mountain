@@ -214,14 +214,18 @@ export function renderLeaderboard(players) {
   }
 
   emptyMsg.classList.add('hidden');
-  tbody.innerHTML = players.map((p, i) => `
+  tbody.innerHTML = players.map((p, i) => {
+    const score = p.bestScore ? Number(p.bestScore).toLocaleString() : '0';
+    const level = p.bestLevel || 0;
+    const best = p.bestScore ? `${score} (Lv ${level})` : level ? `Lv ${level}` : '-';
+    return `
     <tr>
       <td>${i + 1}</td>
       <td>${escapeHtml(p.name || p.playerName)}</td>
-      <td>Lv ${p.bestLevel || '-'}</td>
+      <td>${best}</td>
       <td class="elo-col">${p.elo}</td>
-    </tr>
-  `).join('');
+    </tr>`;
+  }).join('');
 }
 
 function formatPct(pct) {

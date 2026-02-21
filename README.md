@@ -26,18 +26,35 @@ npx serve odds-mountain
 
 The game works fully offline (API calls fail gracefully, localStorage used for state).
 
+## Deploy
+
+```bash
+./odds-mountain/deploy.sh              # Frontend to GitHub Pages
+./odds-mountain/deploy.sh --regen      # Regenerate questions first, then deploy
+./odds-mountain/deploy.sh --backend    # Deploy AWS backend too
+./odds-mountain/deploy.sh --all        # Everything
+```
+
+- **Frontend**: https://jkraybill.github.io/odds-mountain/ (GitHub Pages)
+- **Backend API**: https://61ziwt35a7.execute-api.us-east-1.amazonaws.com
+
+The deploy script clones `jkraybill/odds-mountain` to `/tmp/odds-mountain-deploy` if needed, syncs files via rsync, and pushes.
+
 ## Regenerate Questions
 
-If `proposition-catalog.json` changes:
+If `src/montecarlo/proposition-catalog.json` changes:
 
 ```bash
 node odds-mountain/scripts/generate-questions.js
 ```
 
+Or use `./odds-mountain/deploy.sh --regen` to regenerate and deploy in one step.
+
 ## Backend (AWS)
 
-The backend is optional — provides persistent ELO tracking and leaderboard.
+The backend is optional — provides persistent ELO tracking and shared leaderboard.
 
+Deployed via AWS SAM:
 ```bash
 cd odds-mountain/backend
 npm install
@@ -45,7 +62,7 @@ sam build
 sam deploy --guided
 ```
 
-Set the API URL in browser: `localStorage.setItem('odds-mountain-api-url', 'https://your-api.execute-api.region.amazonaws.com')`
+Or use `./odds-mountain/deploy.sh --backend`.
 
 ## Architecture
 
