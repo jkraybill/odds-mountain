@@ -305,8 +305,10 @@ body {
 
 /* Card states */
 .card.dragging {
-  /* Remove from layout so other cards close the gap */
-  display: none;
+  opacity: 0.2;
+  border-style: dashed;
+  border-color: var(--gold);
+  background: transparent;
 }
 
 .card.locked {

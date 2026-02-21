@@ -1,6 +1,6 @@
 // Drag/Drop Card Reordering
 // Custom pointer events for touch + mouse support
-// Cards physically slide apart to show the insertion point
+// Cards slide apart and a placeholder shows the drop target
 
 /**
  * Initialize drag/drop on a card container
@@ -23,8 +23,25 @@ export function initDrag(container, onReorder) {
     e.preventDefault();
     card.setPointerCapture(e.pointerId);
 
-    const rect = card.getBoundingClientRect();
-    const cardHeight = rect.height;
+    const cards = getCardElements();
+    const fromIndex = cards.indexOf(card);
+
+    // Measure all card rects before any changes
+    const rects = cards.map(c => c.getBoundingClientRect());
+    const rect = rects[fromIndex];
+
+    // Slot size = distance between adjacent card tops (height + gap)
+    const slotSize = cards.length >= 2
+      ? rects[1].top - rects[0].top
+      : rect.height + 6;
+
+    // Cache midpoints of OTHER cards for stable hit-testing
+    const otherMids = [];
+    rects.forEach((r, i) => {
+      if (i !== fromIndex) {
+        otherMids.push(r.top + r.height / 2);
+      }
+    });
 
     // Create ghost that follows pointer
     const ghost = card.cloneNode(true);
@@ -41,71 +58,62 @@ export function initDrag(container, onReorder) {
     const offsetX = e.clientX - rect.left;
     const offsetY = e.clientY - rect.top;
 
-    // Remove dragged card from layout so other cards close the gap
+    // Turn original card into a translucent drop-zone placeholder
     card.classList.add('dragging');
+
+    // Enable smooth transitions on all cards for the sliding effect
+    cards.forEach(c => {
+      c.style.transition = 'transform 0.2s cubic-bezier(0.25, 0.1, 0.25, 1)';
+    });
 
     dragState = {
       card,
       ghost,
+      cards,
+      fromIndex,
+      slotSize,
+      otherMids,
       offsetX,
       offsetY,
-      cardHeight,
-      currentInsert: -1,
-      ready: false,
+      currentInsert: fromIndex,
     };
-
-    // Wait one frame for layout to settle after card is hidden,
-    // then cache the "other cards" positions for stable hit-testing
-    requestAnimationFrame(() => {
-      if (!dragState) return;
-
-      const others = getCardElements().filter(c => c !== card);
-      dragState.otherCards = others;
-      dragState.slots = others.map(c => {
-        const r = c.getBoundingClientRect();
-        return r.top + r.height / 2;
-      });
-
-      // Enable smooth transitions on other cards
-      others.forEach(c => {
-        c.style.transition = 'transform 0.2s cubic-bezier(0.25, 0.1, 0.25, 1)';
-      });
-
-      dragState.ready = true;
-    });
   }
 
   function onPointerMove(e) {
     if (!dragState) return;
 
-    const { ghost, offsetX, offsetY } = dragState;
+    const { ghost, offsetX, offsetY, cards, fromIndex, slotSize, otherMids } = dragState;
 
     // Move ghost to follow pointer
     ghost.style.left = (e.clientX - offsetX) + 'px';
     ghost.style.top = (e.clientY - offsetY) + 'px';
 
-    if (!dragState.ready) return;
-
-    const { slots, otherCards, cardHeight } = dragState;
-
-    // Find insertion point among other cards using cached midpoints
-    let insertAt = slots.length;
-    for (let i = 0; i < slots.length; i++) {
-      if (e.clientY < slots[i]) {
+    // Find target position using cached midpoints of non-dragged cards
+    let insertAt = otherMids.length;
+    for (let i = 0; i < otherMids.length; i++) {
+      if (e.clientY < otherMids[i]) {
         insertAt = i;
         break;
       }
     }
 
-    // Skip if insertion point hasn't changed
     if (insertAt === dragState.currentInsert) return;
     dragState.currentInsert = insertAt;
 
-    // Push cards apart: items at/after insertion point slide down
-    const gap = cardHeight + 8;
-    otherCards.forEach((c, i) => {
-      if (i >= insertAt) {
-        c.style.transform = `translateY(${gap}px)`;
+    // Slide cards to new positions:
+    // - The placeholder moves from fromIndex to insertAt
+    // - Cards between them shift by 1 slot to make room
+    cards.forEach((c, i) => {
+      if (i === fromIndex) {
+        // Placeholder slides to target position
+        const shift = (insertAt - fromIndex) * slotSize;
+        c.style.transform = shift ? `translateY(${shift}px)` : '';
+      } else if (insertAt < fromIndex && i >= insertAt && i < fromIndex) {
+        // Dragging up: cards in between shift down
+        c.style.transform = `translateY(${slotSize}px)`;
+      } else if (insertAt > fromIndex && i > fromIndex && i <= insertAt) {
+        // Dragging down: cards in between shift up
+        c.style.transform = `translateY(${-slotSize}px)`;
       } else {
         c.style.transform = '';
       }
@@ -115,24 +123,18 @@ export function initDrag(container, onReorder) {
   function onPointerUp(e) {
     if (!dragState) return;
 
-    const { card, ghost, otherCards, currentInsert } = dragState;
+    const { card, ghost, cards, currentInsert } = dragState;
 
-    // Remove ghost
+    // Clean up visuals
     ghost.remove();
-
-    // Clear transforms and transitions on other cards
-    if (otherCards) {
-      otherCards.forEach(c => {
-        c.style.transition = '';
-        c.style.transform = '';
-      });
-    }
-
-    // Restore dragged card to layout
     card.classList.remove('dragging');
+    cards.forEach(c => {
+      c.style.transition = '';
+      c.style.transform = '';
+    });
 
-    // Perform DOM reorder
-    if (otherCards && currentInsert >= 0) {
+    // Perform DOM reorder at the target position
+    if (currentInsert !== dragState.fromIndex) {
       card.remove();
       const remaining = Array.from(container.querySelectorAll('.card'));
       if (currentInsert >= remaining.length) {
@@ -149,17 +151,13 @@ export function initDrag(container, onReorder) {
   function onPointerCancel(e) {
     if (!dragState) return;
 
-    const { card, ghost, otherCards } = dragState;
-
+    const { card, ghost, cards } = dragState;
     ghost.remove();
     card.classList.remove('dragging');
-    if (otherCards) {
-      otherCards.forEach(c => {
-        c.style.transition = '';
-        c.style.transform = '';
-      });
-    }
-
+    cards.forEach(c => {
+      c.style.transition = '';
+      c.style.transform = '';
+    });
     dragState = null;
   }
 
