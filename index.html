@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Odds Mountain</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ========== MENU SCREEN ========== -->
+  <div id="menu-screen" class="screen active">
+    <h1 class="title">Odds Mountain</h1>
+    <p class="subtitle">Sort poker events from common to rare. Climb to level 12.</p>
+
+    <div class="login-form">
+      <input type="text" id="player-name" placeholder="Your name" maxlength="20" autocomplete="off">
+      <button id="btn-play" class="btn">Play</button>
+    </div>
+
+    <button id="btn-leaderboard" class="btn btn-small mt-2">Leaderboard</button>
+  </div>
+
+  <!-- ========== GAME SCREEN ========== -->
+  <div id="game-screen" class="screen">
+    <div class="game-header">
+      <span class="level" id="game-level">Level 1</span>
+      <span class="score" id="game-score">Score: 0</span>
+      <span class="elo" id="game-elo">ELO: 1000</span>
+    </div>
+
+    <div class="level-progress">
+      <div class="fill" id="level-fill" style="width: 8.3%"></div>
+    </div>
+
+    <p class="game-instructions">
+      <span class="arrow">&uarr;</span> Rarest &mdash; drag the new card to its place &mdash; Most common <span class="arrow">&darr;</span>
+    </p>
+
+    <div class="card-ladder" id="card-ladder">
+      <div class="ladder-label top">Rarest</div>
+      <!-- Cards injected here -->
+      <div class="ladder-label bottom">Most common</div>
+    </div>
+
+    <div class="game-actions">
+      <button id="btn-submit" class="btn">Submit</button>
+      <button id="btn-quit" class="btn btn-small btn-danger">Quit</button>
+    </div>
+  </div>
+
+  <!-- ========== RESULT SCREEN (Game Over) ========== -->
+  <div id="result-screen" class="screen">
+    <h2 class="result-title lose" id="result-title">Wrong Order!</h2>
+
+    <div class="result-details" id="result-stats">
+      <!-- Populated dynamically -->
+    </div>
+
+    <div class="result-explanation" id="result-explanation">
+      <!-- Shows misplaced card and correct neighbors -->
+    </div>
+
+    <div class="game-actions">
+      <button id="btn-play-again" class="btn">Play Again</button>
+      <button id="btn-menu" class="btn btn-small">Menu</button>
+    </div>
+  </div>
+
+  <!-- ========== WIN SCREEN ========== -->
+  <div id="win-screen" class="screen">
+    <div class="trophy">&#9813;</div>
+    <h2 class="result-title win">Summit Reached!</h2>
+
+    <div class="win-stats" id="win-stats">
+      <!-- Populated dynamically -->
+    </div>
+
+    <div class="win-actions">
+      <button id="btn-endless" class="btn">Keep Climbing</button>
+      <button id="btn-win-restart" class="btn btn-small">New Game</button>
+      <button id="btn-win-menu" class="btn btn-small">Menu</button>
+    </div>
+  </div>
+
+  <!-- ========== LEADERBOARD SCREEN ========== -->
+  <div id="leaderboard-screen" class="screen">
+    <h2 class="title" style="font-size: 1.8rem;">Leaderboard</h2>
+
+    <table class="leaderboard-table" id="leaderboard-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Player</th>
+          <th>Best</th>
+          <th class="elo-col">ELO</th>
+        </tr>
+      </thead>
+      <tbody id="leaderboard-body">
+        <!-- Populated dynamically -->
+      </tbody>
+    </table>
+
+    <p class="leaderboard-empty hidden" id="leaderboard-empty">No players yet. Be the first!</p>
+
+    <button id="btn-lb-back" class="btn btn-small mt-2">Back</button>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
