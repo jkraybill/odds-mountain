@@ -1,7 +1,7 @@
 // API Client for Odds Mountain backend
 // Fire-and-forget with localStorage fallback
 
-const BASE_URL = localStorage.getItem('odds-mountain-api-url') || '';
+const BASE_URL = localStorage.getItem('odds-mountain-api-url') || 'https://61ziwt35a7.execute-api.us-east-1.amazonaws.com';
 
 async function request(method, path, body) {
   if (!BASE_URL) return null;
